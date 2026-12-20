@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.wal binary
+*.maki binary
+*.m text eol=crlf
+*.mi text eol=crlf
+downloads/*.html -text

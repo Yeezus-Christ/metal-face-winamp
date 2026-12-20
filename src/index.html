@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Metal Face • MF DOOM</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<div id="scene" aria-hidden="true"></div>
+<header>
+  <div class="mark"><svg viewBox="0 0 32 40" aria-hidden="true"><path d="M18 1H32L17 17H29L1 39L12 22H2Z" fill="#ffb522" stroke="#100e0b" stroke-width="1.5"/></svg><h1>Metal Face</h1></div>
+  <nav aria-label="Library"><button id="add"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14"/></svg>Add music</button>
+  <button id="list"><svg viewBox="0 0 20 20"><path d="M2 4h1m4 0h11M2 10h1m4 0h11M2 16h1m4 0h11"/></svg>Queue <span id="count">02</span></button>
+  <button id="help" aria-label="Player guide" title="Player guide and shortcuts">?</button></nav>
+</header>
+<main>
+<section id="stage" aria-label="MF DOOM player">
+  <div id="face">
+    <img id="shell" alt="Chrome MF DOOM mask with four speakers" draggable="false">
+    <img id="badge" alt="Bass-synced lasers" style="left:269px;top:127px;width:70px;height:15px">
+    <canvas id="lampL" width="284" height="410"></canvas><canvas id="lampR" width="284" height="410"></canvas>
+    <canvas id="bloomL" width="284" height="410"></canvas><canvas id="bloomR" width="284" height="410"></canvas>
+    <img id="gem" alt="">
+    <button id="leftColor" aria-label="Previous LED color" title="Previous LED color"></button>
+    <button id="rightColor" aria-label="Next LED color" title="Next LED color"></button>
+    <button id="ruby" aria-label="Toggle reactive lights"></button>
+    <div id="ticker" aria-live="polite"><span></span></div><div id="clock"></div>
+    <canvas id="eyes" width="670" height="114" aria-label="Audio spectrum"></canvas>
+    <button id="eyeBack" aria-label="Previous eye effect"></button>
+    <button id="eyeNext" aria-label="Next eye effect"></button>
+    <input id="seek" aria-label="Track position" type="range" min="0" max="1000" value="0">
+    <input id="vol" aria-label="Volume" type="range" min="0" max="100" value="68">
+    <button id="mute" aria-label="Mute" title="Mute"></button>
+  </div>
+</section>
+<button id="restore" hidden>Restore player</button>
+</main>
+<footer aria-label="Speaker lighting"><div class="lights">
+<span>LED</span><div id="swatches"></div>
+<label id="wheel" title="Custom LED color"><input type="color" id="custom" value="#ff2025" aria-label="Custom LED color"></label>
+<button id="pulse" aria-pressed="true"><svg viewBox="0 0 24 20"><path d="M1 10h5l3-8 5 16 3-8h6"/></svg>Pulse</button>
+</div></footer>
+<aside id="rack" class="panel" hidden aria-label="Equalizer"><img alt="Metal Face equalizer" draggable="false" id="rackArt"><div id="presetList" hidden></div></aside>
+<aside id="playlist" class="panel card" hidden aria-label="Play queue">
+  <div class="head"><h2>Queue</h2><button class="dismiss" aria-label="Close queue">×</button></div>
+  <div id="songs"></div>
+  <div class="tail"><button id="append">+ Add music</button><button id="reset">Load demos</button></div>
+</aside>
+<aside id="guide" class="panel card" hidden aria-label="Player guide">
+  <div class="head"><h2>Player guide</h2><button class="dismiss" aria-label="Close guide">×</button></div>
+  <p>Press play for an original demo. Drop tracks here or use <b>Add music</b> to start your own local queue.</p>
+  <p>Click a speaker to change colors. Use the rainbow dial for a custom shade. Click the ruby to switch the speaker rings and gem between reactive and steady.</p>
+  <p>The red laser pulses with the bass. Spectrum bars grow up and down from the line with each hit. The speakers track left and right mids and highs. Click the right eye or press V for the next effect. The left eye steps back.</p>
+  <p>Use <b>EQ</b> for the equalizer. Double-click any fader to reset it.</p>
+  <dl><dt>Space</dt><dd>Play / pause</dd><dt>← →</dt><dd>Seek 5 seconds</dd><dt>↑ ↓ &nbsp; M</dt><dd>Volume / mute</dd><dt>Q &nbsp; E</dt><dd>Queue / equalizer</dd><dt>L &nbsp; P</dt><dd>LED color / pulse</dd><dt>Esc</dt><dd>Close panel</dd></dl>
+</aside>
+<div id="message" role="status"></div>
+<div id="drop" hidden>Drop your music here</div>
+<input type="file" multiple hidden accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus" id="files">
+<audio id="audio" preload="metadata"></audio>
+<script>
+'use strict';
+/*ASSETS*/
+/*JS*/
+</script>
+</body></html>

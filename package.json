@@ -1,0 +1,22 @@
+{
+  "name": "metal-face-winamp",
+  "version": "1.4.1",
+  "private": true,
+  "description": "Metal Face Winamp Modern skin and offline browser player",
+  "scripts": {
+    "build": "cd src && node build.cjs",
+    "test": "cd src && node test.cjs",
+    "demos": "node src/render-demos.cjs",
+    "preview": "cd src && node clip.cjs && node checkclip.cjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "jszip": "3.10.1",
+    "pngjs": "7.0.0",
+    "sharp": "0.35.5",
+    "xml-js": "1.6.11"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

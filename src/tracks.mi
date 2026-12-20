@@ -1,0 +1,16 @@
+// Derived from WAV filenames only. No user paths or music samples.
+identifyTrack() {
+  String song = strlower(removePath(getPlayItemString()));
+  trackRow = -1; trackFrames = 0;
+  if (song == "mf doom, sade, seanh - sadevillain ii - 01 the creation.wav") { trackRow = 0; trackFrames = 2358; return; }
+  if (song == "mf doom, sade, seanh - sadevillain ii - 02 oh, they don't know (ft. mos def).wav") { trackRow = 3; trackFrames = 10031; return; }
+  if (song == "mf doom, sade, seanh - sadevillain ii - 03 meat grindah.wav") { trackRow = 13; trackFrames = 4123; return; }
+  if (song == "mf doom, sade, seanh - sadevillain ii - 04 fun is high.wav") { trackRow = 18; trackFrames = 1293; return; }
+  if (song == "mf doom, sade, seanh - sadevillain ii - 05 blunted (ft. sean price).wav") { trackRow = 20; trackFrames = 5988; return; }
+  if (song == "mf doom, sade, seanh - sadevillain ii - 06 shadows of life.wav") { trackRow = 26; trackFrames = 4289; return; }
+  if (song == "mf doom, sade, seanh - sadevillain ii - 07 the toughest (ft. raekwon).wav") { trackRow = 31; trackFrames = 11253; return; }
+  if (song == "mf doom, sade, seanh - sadevillain ii - 08 my friends, or strangers-.wav") { trackRow = 42; trackFrames = 4506; return; }
+  if (song == "mf doom, sade, seanh - sadevillain ii - 09 easy as pi.wav") { trackRow = 47; trackFrames = 5566; return; }
+  if (song == "midnight relay.wav") { trackRow = 53; trackFrames = 1787; return; }
+  if (song == "tin roof radio.wav") { trackRow = 55; trackFrames = 1635; return; }
+}
