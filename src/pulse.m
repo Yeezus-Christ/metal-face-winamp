@@ -11,7 +11,7 @@ Function identifyTrack();
 Function syncBands();
 Global Timer meter;
 Global Group panel;
-Global Layer leftLens, rightLens, leftBloom, rightBloom, stone;
+Global Layer leftLens, rightLens, leftBloom, rightBloom, facet, stone;
 Global Button previousColor, nextColor, reactive;
 Global Button priorEyes, nextEyes, zoomKey;
 Global Vis eyeL, eyeR;
@@ -34,6 +34,7 @@ System.onScriptLoaded() {
   rightLens = panel.findObject("lensR");
   leftBloom = panel.findObject("bloomL");
   rightBloom = panel.findObject("bloomR");
+  facet = panel.findObject("gem.base");
   stone = panel.findObject("gem.light");
   previousColor = panel.findObject("palette.back");
   nextColor = panel.findObject("palette.next");
@@ -160,6 +161,8 @@ applyColor() {
   rightLens.setXmlParam("image", "lamp.r." + suffix);
   leftBloom.setXmlParam("image", "glow.l." + suffix);
   rightBloom.setXmlParam("image", "glow.r." + suffix);
+  facet.setXmlParam("image","gem.base." + suffix);
+  stone.setXmlParam("image","gem.light." + suffix);
   beamL.setXmlParam("image","beam." + suffix);
   beamR.setXmlParam("image","beam." + suffix);
   if (colorIndex == 0) eyeColors(255,47,32);

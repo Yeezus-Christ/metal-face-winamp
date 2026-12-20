@@ -1,15 +1,16 @@
 # Metal Face
 
-An unofficial MF DOOM fan skin for **Winamp 5** and a standalone music player for the browser. The horizontal red lines pulse with the bass. Eighteen bars in each eye grow above and below the line, while the speaker rings follow the left and right channels.
+An unofficial MF DOOM fan skin for **Winamp 5** and a standalone music player for the browser. The forehead gem and laser eyes pulse with the bass. Eighteen bars in each eye grow above and below the laser, while the speaker rings follow the left and right channels.
 
 <p align="center">
-  <img src="docs/metal-face.png" width="540" alt="The Metal Face player with silver mask, red LED speakers and two mirrored spectrum displays">
+  <img src="docs/metal-face.gif" width="620" alt="The gem, eyes and speakers cycle through six matching colors while the eyes demonstrate all six effects.">
 </p>
 
 <p align="center">
   <a href="downloads/Metal-Face.wal?raw=true"><strong>Download the Winamp skin</strong></a> &nbsp; · &nbsp;
   <a href="downloads/Metal-Face.html?raw=true"><strong>Download the offline player</strong></a> &nbsp; · &nbsp;
-  <a href="docs/preview.mp4">Watch the demo</a>
+  <a href="docs/preview.mp4">Watch the demo</a> &nbsp; · &nbsp;
+  <a href="docs/metal-face.png">Still image</a>
 </p>
 
 ## Play a track
@@ -24,10 +25,12 @@ An unofficial MF DOOM fan skin for **Winamp 5** and a standalone music player fo
 | --- | --- |
 | Left or right speaker | Step backward or forward through ruby, amber, acid green, ice blue, violet and silver |
 | Left or right eye | Select laser spectrum, plain lasers, dark, spectrum, waveform or dot wave |
-| Forehead ruby | Switch the speaker and jewel lights between reactive and steady |
+| Forehead gem | Switch the speakers and gem between reactive and steady lighting |
 | Lightning bolt in Winamp | Cycle between 100%, 150% and 200% |
 | Small speaker by VOL | Mute or restore the volume |
 | EQ | Open the preamp and ten-band equalizer |
+
+The gem, eyes and speaker rings share one color, starting with ruby red. The gem keeps its color between beats, in steady mode and while paused.
 
 In the browser, use **Space** for playback, **V** for eye effects, **L** for colors, **P** for pulse, **E** for EQ and **Q** for the queue. The color picker also accepts custom colors.
 

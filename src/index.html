@@ -21,7 +21,8 @@
     <img id="badge" alt="Bass-synced lasers" style="left:269px;top:127px;width:70px;height:15px">
     <canvas id="lampL" width="284" height="410"></canvas><canvas id="lampR" width="284" height="410"></canvas>
     <canvas id="bloomL" width="284" height="410"></canvas><canvas id="bloomR" width="284" height="410"></canvas>
-    <img id="gem" alt="">
+    <canvas id="gemBase" width="144" height="136" aria-hidden="true"></canvas>
+    <canvas id="gem" width="144" height="136" aria-hidden="true"></canvas>
     <button id="leftColor" aria-label="Previous LED color" title="Previous LED color"></button>
     <button id="rightColor" aria-label="Next LED color" title="Next LED color"></button>
     <button id="ruby" aria-label="Toggle reactive lights"></button>
@@ -50,7 +51,7 @@
 <aside id="guide" class="panel card" hidden aria-label="Player guide">
   <div class="head"><h2>Player guide</h2><button class="dismiss" aria-label="Close guide">×</button></div>
   <p>Press play for an original demo. Drop tracks here or use <b>Add music</b> to start your own local queue.</p>
-  <p>Click a speaker to change colors. Use the rainbow dial for a custom shade. Click the ruby to switch the speaker rings and gem between reactive and steady.</p>
+  <p>Click a speaker to change the rings, eyes and forehead gem together. Use the rainbow dial for a custom shade. Click the gem to switch the rings and gem between reactive and steady.</p>
   <p>The red laser pulses with the bass. Spectrum bars grow up and down from the line with each hit. The speakers track left and right mids and highs. Click the right eye or press V for the next effect. The left eye steps back.</p>
   <p>Use <b>EQ</b> for the equalizer. Double-click any fader to reset it.</p>
   <dl><dt>Space</dt><dd>Play / pause</dd><dt>← →</dt><dd>Seek 5 seconds</dd><dt>↑ ↓ &nbsp; M</dt><dd>Volume / mute</dd><dt>Q &nbsp; E</dt><dd>Queue / equalizer</dd><dt>L &nbsp; P</dt><dd>LED color / pulse</dd><dt>Esc</dt><dd>Close panel</dd></dl>

@@ -31,9 +31,9 @@ main{position:fixed;inset:44px 0 76px;display:grid;place-items:center}
 #leftColor,#rightColor{top:220px;width:109px;height:126px;border-radius:50%}
 #leftColor{left:28px}#rightColor{left:490px}
 #leftColor:hover,#rightColor:hover{box-shadow:inset 0 0 13px var(--accent)}
-#gem{left:278px;top:193px;width:72px;height:68px}
+#gemBase,#gem{left:278px;top:193px;width:72px;height:68px}
 #ruby{left:294px;top:207px;width:40px;height:40px;transform:rotate(45deg)}
-#ruby:hover{background:#ff473126}
+#ruby:hover{box-shadow:inset 0 0 10px var(--accent)}
 #eyes{left:146px;top:285px;width:335px;height:57px}
 #eyeBack,#eyeNext{top:289px;width:112px;height:37px;border-radius:45%}
 #eyeBack{left:164px}#eyeNext{left:351px}

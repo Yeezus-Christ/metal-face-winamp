@@ -8,7 +8,7 @@ const fs=require('node:fs'), {pathToFileURL}=require('node:url'), path=require('
   await page.goto(pathToFileURL(path.resolve('dist/Metal Face.html')).href);
   await page.waitForFunction(()=>audio.duration>30);
   // Leave static UI untouched and composite the live reactive layers in the recording surface.
-  await page.addStyleTag({content:'#clock,#seek,#eyes,#lampL,#lampR,#bloomL,#bloomR,#gem{visibility:hidden!important}.swatch[aria-pressed=true]{box-shadow:inset 0 0 0 1px #fff4,0 0 0 2px #0008}#pulse svg{color:#fff!important;filter:none!important}'});
+  await page.addStyleTag({content:'#clock,#seek,#eyes,#lampL,#lampR,#bloomL,#bloomR,#gemBase,#gem{visibility:hidden!important}.swatch[aria-pressed=true]{box-shadow:inset 0 0 0 1px #fff4,0 0 0 2px #0008}#pulse svg{color:#fff!important;filter:none!important}'});
   const bg=await page.screenshot();
   const result=await page.evaluate(async bg=>{
     const image=async src=>{let im=new Image();im.src=src;await im.decode();return im};
@@ -35,6 +35,7 @@ const fs=require('node:fs'), {pathToFileURL}=require('node:url'), path=require('
         c.drawImage($('lamp'+side),12,204,142,205);
         c.globalAlpha=Number($('bloom'+side).style.opacity);c.drawImage($('bloom'+side),12,204,142,205);c.restore()
       }
+      c.drawImage($('gemBase'),278,193,72,68);
       c.save();c.globalAlpha=Number($('gem').style.opacity);c.drawImage($('gem'),278,193,72,68);c.restore();
       const d=fmt(t);
       for(let i=0;i<5;i++)c.drawImage(clock,(d[i]===':'?12:+d[i])*22,38,22,38,396+12*i,149,11,19);

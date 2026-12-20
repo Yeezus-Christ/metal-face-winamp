@@ -22,12 +22,47 @@ function lenses(c,hex,glow=false){
   ring('M165 440 C228 435 277 491 275 562 C275 633 228 691 165 690 C101 689 57 631 57 565 C57 501 103 442 165 440Z',5.3);
   ring('M193 698 C217 698 237 718 237 744 C237 771 216 791 193 791 C170 791 150 770 150 744 C150 719 170 698 193 698Z',3.5)
 }
-function jewel(c){
-  const p=new Path2D('M628 420 L660 454 628 489 596 454Z');
-  c.strokeStyle='#ff1910';c.lineWidth=5;c.shadowColor='#ff1200';c.shadowBlur=28;
-  c.stroke(p);c.stroke(p);
-  c.fillStyle='#ff260b9c';c.fill(p);
-  c.shadowBlur=8;c.strokeStyle='#ffb98a';c.lineWidth=2;c.stroke(p)
+// Draw the cut stone and its bass bloom on separate 144 x 136 surfaces.
+// Only the bloom fades. The opaque facets cover the fixed ruby in the shell.
+function jewel(c,hex,glow=false){
+  c.save();
+  c.translate(72,68);
+  const rim=new Path2D('M0 -35 L33 0 0 36 -33 0Z');
+  const table=new Path2D('M0 -18 L17 0 0 19 -17 0Z');
+  const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+  function tone(t){
+    return 'rgb('+rgb.map(n=>Math.round(t<=1?n*t:n+(255-n)*(t-1))).join(',')+')'
+  }
+  function edge(path,t,w){
+    c.strokeStyle=tone(t);c.lineWidth=w;c.stroke(path)
+  }
+  if(glow){
+    c.shadowColor=hex;c.shadowBlur=23;
+    edge(rim,1,5);edge(rim,1,5);
+    c.fillStyle=hex+'61';c.fill(rim);
+    c.shadowBlur=7;edge(rim,1.58,2);edge(table,1.28,1.4);
+  }else{
+    // Keep the setting dark and the bevel bright even in the silver palette.
+    c.fillStyle='#08090b';c.fill(rim);c.strokeStyle='#08090b';c.lineWidth=6;c.stroke(rim);
+    c.fillStyle=tone(.46);c.fill(rim);
+    function facet(points,x,y,u,v,...stops){
+      const g=c.createLinearGradient(x,y,u,v);
+      stops.forEach((t,i)=>g.addColorStop(i/(stops.length-1),tone(t)));
+      c.fillStyle=g;c.fill(new Path2D(points))
+    }
+    facet('M-33 0 L0 -35 0 -18 -17 0Z',-30,0,0,-28,.52,1.16,1.92,1.02,.48);
+    facet('M0 -35 L33 0 17 0 0 -18Z',1,-30,27,-2,1.06,.43,.94,.6);
+    facet('M33 0 L0 36 0 19 17 0Z',25,0,0,29,.32,.8,1.22,.37);
+    facet('M0 36 L-33 0 -17 0 0 19Z',-29,0,0,29,.74,.24,.64,.97);
+    facet('M0 -18 L17 0 0 19 -17 0Z',0,-16,4,17,.49,.16,.31,.86);
+    facet('M-17 0 L0 19 -5 7Z',-17,0,0,19,.22,.95,.34);
+    facet('M17 0 L0 19 4 9Z',15,0,0,19,.21,.45,1.34);
+    edge(rim,.86,1.6);edge(table,1.09,1.4);
+    edge(new Path2D('M0 -34V-18M-32 0H-17M17 0H32M0 19V34'),1.48,1.1);
+    edge(new Path2D('M-25 -3L-6 -23M-17 0L-5 -13M12 23L4 31'),1.87,1.55);
+    edge(new Path2D('M-13 -9L-10 -20 -9 -10 -4 -11 -11 -7 -12 -3Z'),1.75,1);
+  }
+  c.restore()
 }
 // Geometry is shared between the Winamp frame strips and the HTML player.
 function paintRay(c,x,y,n,hex){

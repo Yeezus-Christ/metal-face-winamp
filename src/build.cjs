@@ -37,8 +37,8 @@ function skinXml(){
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <WinampAbstractionLayer version="1.36">
   <skininfo>
-    <version>1.4.1</version><name>MF DOOM - Metal Face</name>
-    <comment>Click speakers for colors, eyes for effects, ruby for pulse, lightning for zoom.</comment>
+    <version>1.4.2</version><name>MF DOOM - Metal Face</name>
+    <comment>Click speakers for colors, eyes for effects, gem for pulse, lightning for zoom.</comment>
     <author>Metal Face fan project</author><screenshot>skinshot.png</screenshot>
   </skininfo>
   <elements>
@@ -52,7 +52,8 @@ function skinXml(){
       <layer id="lensR" image="lamp.r.0" x="473" y="204" ghost="1"/>
       <layer id="bloomL" image="glow.l.0" x="12" y="204" alpha="0" ghost="1"/>
       <layer id="bloomR" image="glow.r.0" x="473" y="204" alpha="0" ghost="1"/>
-      <layer id="gem.light" image="gem" x="278" y="193" alpha="0" ghost="1"/>
+      <layer id="gem.base" image="gem.base.0" x="278" y="193" ghost="1"/>
+      <layer id="gem.light" image="gem.light.0" x="278" y="193" alpha="0" ghost="1"/>
       <layer id="bands.badge" image="badge" x="269" y="127" alpha="0" ghost="1"/>
       <button id="palette.back" x="28" y="222" w="109" h="123" ${cursor} tooltip="Previous LED color"/>
       <button id="palette.next" x="490" y="222" w="109" h="123" ${cursor} tooltip="Next LED color"/>
@@ -141,13 +142,15 @@ async function build(){
       rect(-49,-4,98,8,colors[i],3);rect(-37,-1.9,74,3.8,'#ffffed',1);
     }),false);
     for(const glow of [false,true]){
+      await put((glow?'gem.light.':'gem.base.')+i,art(72,68,({c})=>{
+        c.resetTransform();jewel(c,colors[i],glow)
+      }),false);
       const lamp=art(142,205,({c})=>{c.setTransform(1,0,0,1,-24,-408);lenses(c,colors[i],glow)});
       const id=glow?'glow':'lamp';
       await put(`${id}.l.${i}`,lamp,false);
       await put(`${id}.r.${i}`,await sharp(lamp).flop().png().toBuffer(),false);
     }
   }
-  await put('gem',art(72,68,({c})=>{c.setTransform(1,0,0,1,-556,-386);jewel(c)}));
   const xml=skinXml();xml2js(xml);
   for(const [k,b] of Object.entries(assets))skin.file('art/'+k+'.png',b);
   skin.file('skin.xml',xml);skin.file('pulse.maki',read('pulse.maki'));
@@ -165,7 +168,7 @@ async function build(){
     }
     screenLayers.push({input:assets['beam.0'],left,top:291});
   }
-  screenLayers.push({input:assets.badge,left:269,top:127});
+  screenLayers.push({input:assets['gem.base.0'],left:278,top:193},{input:assets.badge,left:269,top:127});
   const shot=await sharp(assets.shell).composite(screenLayers).png().toBuffer();
   skin.file('skinshot.png',shot);
   file('Metal Face.wal',await skin.generateAsync({type:'nodebuffer',compression:'DEFLATE'}));

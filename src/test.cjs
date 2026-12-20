@@ -2,6 +2,27 @@
 const path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('node:url');
 const {chromium}=require('playwright'),Zip=require('jszip'),assert=require('node:assert/strict'),{xml2js}=require('xml-js');
 const out=path.resolve(process.argv[2]||'dist');
+const {colors}=require('./leds.js');
+// The facets vary in brightness and add white reflections. The difference
+// between the mid channel and the darkest one identifies the underlying hue.
+function checkGem(data,hex){
+ const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+ const [lo,mid,hi]=[0,1,2].sort((a,b)=>rgb[a]-rgb[b]);
+ let match=0,wrong=0;
+ for(let i=0;i<data.length;i+=4){
+   if(data[i+3]<60)continue;
+   const d=data[i+hi]-data[i+lo];
+   if(rgb[hi]-rgb[lo]<18){
+     if(Math.max(...data.slice(i,i+3))-Math.min(...data.slice(i,i+3))>22)wrong++;
+     else if(data[i+hi]>48)match++;
+   }else if(d>35){
+     const ratio=(data[i+mid]-data[i+lo])/d;
+     if(Math.abs(ratio-(rgb[mid]-rgb[lo])/(rgb[hi]-rgb[lo]))<.09)match++;
+     else wrong++;
+   }else if(d< -35)wrong++;
+ }
+ assert(match>80&&wrong<match*.03,'Gem '+hex+' matched '+match+' mismatched '+wrong)
+}
 async function archive(){
  const get=n=>fs.readFileSync(path.join(out,n));
  const zip=await Zip.loadAsync(get('Metal Face.wal'),{checkCRC32:true});
@@ -20,6 +41,21 @@ async function archive(){
  assert(!source.includes('iris'));assert.deepEqual(dims['mf.rays'],[6,36*54]);
  const maps=['mf.envelopes','mf.spectrum'];
  const {PNG}=require('pngjs');
+ for(const part of ['base','light']){
+   const id='gem.'+part;
+   const layers=tree.container[0].layout.layer.map(l=>l._attributes);
+   const tile=layers.find(l=>l.id===id);
+   assert.equal(tile.image,id+'.0');
+   assert.equal(tile.alpha??'255',part==='base'?'255':'0');
+   for(const [i,hex] of colors.entries()){
+     const name=id+'.'+i;
+     assert.deepEqual(dims[name],[72,68]);
+     const layer=PNG.sync.read(await zip.file('art/'+name+'.png').async('nodebuffer'));
+     if(part==='base')assert.equal(layer.data[(34*72+36)*4+3],255);
+     checkGem(layer.data,hex)
+   }
+ }
+ console.log('PASS: all six native jewel faces and matching pulse colors');
  const sheet=PNG.sync.read(await zip.file('art/mf.rays.png').async('nodebuffer'));
  for(let frame=0;frame<54;frame++){
    const n=frame%9, rows=[];
@@ -130,12 +166,23 @@ async function test(){
  }),Array.from({length:5},()=>[true,true]));
  console.log('PASS: live bars grow equally above and below the laser');
  await click('ruby');assert(await v(()=>!reactive&&+$('bloomL').style.opacity===0&&+$('gem').style.opacity===0));
+ async function checkWebGem(hex){
+   const layers=await v(()=>['gemBase','gem'].map(id=>{
+     const c=$(id).getContext('2d');
+     return Array.from(c.getImageData(36,30,72,76).data)
+   }));
+   assert.equal(layers[0][(38*72+36)*4+3],255);
+   for(const data of layers)checkGem(data,hex)
+ }
+ await click('leftColor');await checkWebGem(colors[5]);
+ await click('rightColor');await checkWebGem(colors[0]);
  await click('pulse');await click('rightColor');assert(await v(()=>shade===colors[1]));
  await click('leftColor');assert(await v(()=>shade===colors[0]));
- for(let i=0;i<6;i++) {await click('swatch'+i);assert.equal(await v(()=>shade),await p.evaluate(i=>colors[i],i))}
+ for(let i=0;i<6;i++) {await click('swatch'+i);assert.equal(await v(()=>shade),colors[i]);await checkWebGem(colors[i])}
  await v(()=>{$('custom').value='#21d5b4';$('custom').dispatchEvent(new Event('input'))});
  assert(await v(()=>shade==='#21d5b4'&&$('wheel').classList.contains('chosen')));
  await click('pause');assert(await v(()=>audio.paused&&!active&&+$('gem').style.opacity===0));
+ await checkWebGem('#21d5b4');
  await click('seek');assert(await v(()=>Math.abs(audio.currentTime/audio.duration-.5)<.07));
  await click('vol');assert(await v(()=>Math.abs(gain.gain.value-.33)<.16||$('vol').valueAsNumber===50));
  await click('mute');assert(await v(()=>silent));await click('mute');
@@ -149,6 +196,8 @@ async function test(){
  await click('on');assert(await v(()=>!eqOn));await click('hide');
  await click('min');assert(await v(()=>$('stage').hidden));await click('restore');await click('close');assert(await v(()=>audio.paused));await click('restore');
  await p.reload();await p.waitForFunction(()=>audio.duration>40);assert(await v(()=>shade==='#21d5b4'&&reactive));
+ await checkWebGem('#21d5b4');
+ console.log('PASS: browser jewel colors, steady mode, custom RGB, pause and reload');
  console.log('PASS: demos, transport, seek, gain, EQ, controls and LED persistence');
  const input={name:'Left and Right.wav',mimeType:'audio/wav',buffer:tone()};
  await p.setInputFiles('#files',[input,{...input,name:'Second.wav'}]);

@@ -5,7 +5,7 @@ const url=b=>'url("'+b+'")';
 function cssAsset(prop,img){root.style.setProperty('--'+prop,url(web[img]))}
 for(let name of ['clock','scrub','volume'])cssAsset(name,name);
 cssAsset('sky','city');
-$('shell').src=web.shell;$('gem').src=web.gem;$('rackArt').src=web.rack;
+$('shell').src=web.shell;$('rackArt').src=web.rack;
 function makeButton(parent,id,title,fn){
   const b=document.createElement('button');b.id=id;b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;
   parent.append(b);return b
@@ -62,6 +62,10 @@ function paint(h){
   for(const id of ['lampL','lampR','bloomL','bloomR']){
     const c=$(id).getContext('2d');c.resetTransform();c.clearRect(0,0,284,410);
     c.setTransform(1,0,0,1,-24,-408);lenses(c,shade,id.startsWith('bloom'))
+  }
+  for(const id of ['gemBase','gem']){
+    const c=$(id).getContext('2d');c.clearRect(0,0,c.canvas.width,c.canvas.height);
+    jewel(c,shade,id==='gem')
   }
   drawEyes();remember('color',shade)
 }

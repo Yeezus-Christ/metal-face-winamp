@@ -39,6 +39,8 @@ After editing either `pulse.m` or `tracks.mi`, copy both files alongside the [MA
 
 ## Release checks
 
+The forehead gem uses separate layers for the steady facets and the bass pulse. `src/leds.js` draws both for every preset. Winamp switches the two images together in `applyColor()`. The browser redraws them on a color change so custom RGB colors work too. Check both layers after switching colors, pausing and resuming.
+
 1. Run `npm test` to check archive integrity, script references, all six palettes, mirrored bar heights, tone separation, local playback and control hit areas at six viewport sizes.
 2. Open the new WAL in Winamp 5 on Windows. Test a recognized track and an ordinary local track. Watch for a continuous laser line, bars expanding vertically and separate left and right speaker lighting. Test pause, resume, seek and track changes.
 3. Copy the verified builds from `src/dist` into `downloads` using the release filenames `Metal-Face.wal` and `Metal-Face.html`. Refresh the screenshot and demo in `docs` if the artwork changed.
