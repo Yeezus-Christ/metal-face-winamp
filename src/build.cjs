@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),sharp=require('sharp'),Zip=require('jszip');
 const {xml2js}=require('xml-js'),{Path2D}=require('@napi-rs/canvas');
-const {art,screen,key,keys,eqKeys,thumb,numbers,equalizer,bandX}=require('./art.cjs');
+const {art,screen,key,keys,eqKeys,thumb,numbers,equalizer,bandX,rail,mute,knobX}=require('./art.cjs');
 global.Path2D=Path2D;
 const {lenses,jewel,colors,paintRay}=require('./leds.js');
 const out=path.resolve(process.argv[2]||'dist');
@@ -8,15 +8,17 @@ const skin=new Zip(),assets={},web={};
 const read=f=>fs.readFileSync(path.join(__dirname,f));
 const file=(f,b)=>fs.writeFileSync(path.join(out,f),b);
 const data=(b,m='png')=>'data:image/'+m+';base64,'+b.toString('base64');
-const actions={open:'EJECT',prev:'PREV',pause:'PAUSE',play:'PLAY',stop:'STOP',next:'NEXT',min:'MINIMIZE',close:'CLOSE',queue:'TOGGLE',eq:'TOGGLE',hide:'TOGGLE',on:'EQ_TOGGLE',presets:'MENU'};
-const names={open:'Open music',prev:'Previous track',pause:'Pause',play:'Play',stop:'Stop',next:'Next track',min:'Minimize',close:'Close',shuffle:'Shuffle',repeat:'Repeat playlist',queue:'Playlist',eq:'Equalizer',on:'Enable equalizer',presets:'Presets',hide:'Hide equalizer'};
+const actions={open:'EJECT',prev:'PREV',stop:'STOP',next:'NEXT',min:'MINIMIZE',close:'CLOSE',queue:'TOGGLE',eq:'TOGGLE',hide:'TOGGLE',on:'EQ_TOGGLE',presets:'MENU'};
+const names={open:'Open music',prev:'Previous track',play:'Play',cycle:'Cycle playback order',stop:'Stop',next:'Next track',min:'Minimize',close:'Close',shuffle:'Shuffle',repeat:'Repeat playlist',queue:'Playlist',eq:'Equalizer',on:'Enable equalizer',presets:'Presets',hide:'Hide equalizer'};
 const cfg='{45F3F7C1-A6F3-4EE6-A15E-125E92FC3F8D}';
 const dim=(x,y,w,h)=>`x="${x}" y="${y}" w="${w}" h="${h}"`;
 const cursor='rectrgn="1" cursor="IDC_HAND"';
 const join=arr=>arr.join('\n      ');
 const strip=(id,image,x,y,w,h)=>`<animatedlayer id="${id}" image="${image}" ${dim(x,y,w,h)} frameheight="${h}" start="0" end="53" autoplay="0" autoreplay="0" ghost="1"/>`;
 function control([id,x,y,w,h]){
-  let extra=actions[id]?`action="${actions[id]}"`:`cfgattrib="${cfg};${id==='shuffle'?'Shuffle':'Repeat'}"`;
+  let extra=actions[id]?`action="${actions[id]}"`:'';
+  if(id==='shuffle')extra=`cfgattrib="${cfg};Shuffle"`;
+  if(id==='repeat')extra=`cfgattrib="${cfg};Repeat" cfgvals="0;1;-1"`;
   if(id==='queue')extra+=' param="guid:pl"';
   if(id==='eq'||id==='hide')extra+=' param="Equalizer"';
   if(id==='presets')extra+=' param="presets"';
@@ -37,7 +39,7 @@ function skinXml(){
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <WinampAbstractionLayer version="1.36">
   <skininfo>
-    <version>1.4.2</version><name>MF DOOM - Metal Face</name>
+    <version>1.4.3</version><name>MF DOOM - Metal Face</name>
     <comment>Click speakers for colors, eyes for effects, gem for pulse, lightning for zoom.</comment>
     <author>Metal Face fan project</author><screenshot>skinshot.png</screenshot>
   </skininfo>
@@ -70,10 +72,10 @@ function skinXml(){
       <text id="Timer" display="time" timeroffstyle="1" x="377" y="149" w="78" h="19" font="digits" align="right" timecolonwidth="11"/>
       <ProgressGrid id="elapsed" x="172" y="179" w="283" h="4" orientation="right" middle="line" interval="125" ghost="1"/>
       ${slider('seek','SEEK','scrub',171,173,285,16)}
-      <images id="vol.track" source="volume" images="volstrip" imagesspacing="4" x="223" y="454" w="179" h="4" ghost="1"/>
-      ${slider('vol','VOLUME','volume',222,448,181,16)}
-      <layer id="mute.line" x="171" y="446" image="strike" ghost="1" alpha="0"/>
-      <button id="mute.switch" x="171" y="446" w="48" h="20" ${cursor} tooltip="Mute"/>
+      <images id="vol.track" source="volume" images="volstrip" imagesspacing="4" ${dim(rail.x+1,rail.y-2,rail.w-2,4)} ghost="1"/>
+      ${slider('vol','VOLUME','volume',rail.x,rail.y-8,rail.w,16)}
+      <layer id="mute.line" x="${mute.x-2}" y="${rail.y-10}" image="strike" ghost="1" alpha="0"/>
+      <button id="mute.switch" ${dim(mute.x,rail.y-10,mute.w,20)} ${cursor} tooltip="Mute"/>
       ${join(keys.map(control))}
       <script id="metal.pulse" file="pulse.maki"/>
     </layout>
@@ -116,8 +118,9 @@ async function build(){
   await put('line',art(4,4,({rect})=>rect(0,0,4,4,'#ff4133')),false);
   await put('handle',art(2,2,({rect})=>rect(0,0,2,2,'#00000002')),false);
   await put('strike',art(23,20,({path})=>{path('M4 18L20 2','#180701',4);path('M4 18L20 2','#ff4937',2)}),false);
-  await put('volstrip',art(179,4*51,({rect})=>{for(let i=0;i<=50;i++)rect(0,i*4,179*i/50,4,'#ec3c29')}),false);
-  for(const [id,,,w,h] of [...keys,...eqKeys]){
+  await put('volstrip',art(rail.w-2,4*51,({rect,w})=>{for(let i=0;i<=50;i++)rect(0,i*4,w*i/50,4,'#ec3c29')}),false);
+  const altKeys=['pause','mix','loopAll','loopOne'].map(id=>[id,...keys.find(k=>k[0]===(id==='pause'?'play':'cycle')).slice(1)]);
+  for(const [id,,,w,h] of [...keys,...eqKeys,...altKeys]){
     for(const s of ['base','hover','down','lit']){
       const name=`btn.${id}.${s}`;
       let b=key(id,w,h,s);web[name]=data(b);
@@ -154,10 +157,10 @@ async function build(){
   const xml=skinXml();xml2js(xml);
   for(const [k,b] of Object.entries(assets))skin.file('art/'+k+'.png',b);
   skin.file('skin.xml',xml);skin.file('pulse.maki',read('pulse.maki'));
-  const screenLayers=[['lamp.l.0',12,204],['lamp.r.0',473,204],...keys.map(([k,x,y])=>['btn.'+k+'.base',x,y]),['volume',342,448],['scrub',219,173]].map(([id,left,top])=>({input:assets[id],left,top}));
+  const screenLayers=[['lamp.l.0',12,204],['lamp.r.0',473,204],...keys.map(([k,x,y])=>['btn.'+(k==='play'?'pause':k)+'.base',x,y]),['volume',knobX(.68),rail.y-8],['scrub',219,173]].map(([id,left,top])=>({input:assets[id],left,top}));
   screenLayers.push({input:await half(art(627,627,({rect,label})=>{
     label('01. METAL FACE',172,159,16,'#fff5e2','left','Consolas');label('00:16',453,159,21,'#ff4e40','right','Consolas');
-    rect(172,179,48,4,'#ff3124');rect(224,455,118,2,'#ff3124');
+    rect(172,179,48,4,'#ff3124');rect(rail.x+2,rail.y-1,knobX(.68)-rail.x+5,2,'#ff3124');
   })),top:0,left:0});
   for(const left of [166,353]){
     const heights=[3,5,8,4,6,7,4,5,3,6,5,8,4,2,5,4,3,1];
@@ -175,7 +178,7 @@ async function build(){
   file('skinshot.png',shot);
   if(fs.existsSync('index.html')){
     const page=read('index.html').toString().replace('/*STYLE*/',()=>read('player.css').toString())
-    .replace('/*ASSETS*/',()=>`const media=${JSON.stringify({web,names,keys,eqKeys,bandX})};`)
+    .replace('/*ASSETS*/',()=>`const media=${JSON.stringify({web,names,keys,eqKeys,bandX,rail,mute})};`)
     .replace('/*JS*/',()=>['leds.js','demo.js','player.js'].map(f=>read(f).toString()).join('\n'));
     file('Metal Face.html',page);
   }

@@ -9,6 +9,8 @@ const fs=require('node:fs'), {pathToFileURL}=require('node:url'), path=require('
   await page.waitForFunction(()=>audio.duration>30);
   // Leave static UI untouched and composite the live reactive layers in the recording surface.
   await page.addStyleTag({content:'#clock,#seek,#eyes,#lampL,#lampR,#bloomL,#bloomR,#gemBase,#gem{visibility:hidden!important}.swatch[aria-pressed=true]{box-shadow:inset 0 0 0 1px #fff4,0 0 0 2px #0008}#pulse svg{color:#fff!important;filter:none!important}'});
+  // The clock is running throughout the preview, so capture the Pause face.
+  await page.evaluate(()=>setFace('play','pause','Pause'));
   const bg=await page.screenshot();
   const result=await page.evaluate(async bg=>{
     const image=async src=>{let im=new Image();im.src=src;await im.decode();return im};

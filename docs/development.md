@@ -18,6 +18,8 @@ The repo includes `pulse.maki`, so a normal build only needs Node.js 24, npm and
 
 To generate the Winamp demos, run `npm run demos` and open `src/dist/demos/Metal Face Demos.m3u8`. To capture a short browser preview, run `npm run preview` after building. Chrome needs H.264 and AAC MediaRecorder support. The clip uses the original instrumental “Midnight Relay.”
 
+Run `npm run showcase` to regenerate the 14-second color and eye preview from the current controls and the “Midnight Relay” lighting map. It writes a GIF, silent MP4 and contact sheet in `src/dist/showcase/`. Install FFmpeg with libx264 on the executable search path or set `FFMPEG` to the full path to the executable. The preview requires the original demo in both lighting maps.
+
 ## Add lighting maps for your own music
 
 Run both analysis scripts from `src` on the same inputs in the same order. Choose mono or stereo 16-bit or 24-bit integer PCM WAVs with unique ASCII filenames. The folder scan is alphabetical and skips subfolders.
@@ -35,7 +37,9 @@ Each row of the first map holds up to 1,024 time steps. The red channel carries 
 
 ## Compile native script changes
 
-After editing either `pulse.m` or `tracks.mi`, copy both files alongside the [MAKI 1.2 compiler](https://github.com/captbaritone/webamp/tree/master/packages/webamp-modern/resources/maki_compiler/v1.2.0%20%28Winamp%205.66%29) with its runtime and `lib/std.mi`. Run `mc.exe pulse.m` from the compiler directory. Copy the new `pulse.maki` into `src` and rebuild from the repository root. The compiler is a separate tool.
+After editing either `pulse.m` or `tracks.mi`, copy both files alongside the [MAKI 1.2 compiler](https://github.com/captbaritone/webamp/tree/master/packages/webamp-modern/resources/maki_compiler/v1.2.0%20%28Winamp%205.66%29) with its runtime, `lib/std.mi` and `lib/config.mi`. Run `mc.exe pulse.m` from the compiler directory. Copy the new `pulse.maki` into `src` and rebuild from the repository root. The compiler is a separate tool.
+
+The transport key follows the player's play, pause, resume and stop events. The order control reads Winamp's Shuffle and Repeat configuration attributes directly. Repeat uses 0 for off, 1 for the playlist and −1 for a single track. Verify the four modes against the display switches and seek to the end of a song to check repeat-one.
 
 ## Release checks
 

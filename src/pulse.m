@@ -1,4 +1,5 @@
 #include "lib/std.mi"
+#include "lib/config.mi"
 // METAL FACE 1.4 | Each column grows above and below a bass-driven beam.
 Global Map bands, spectrum;
 Global List rays;
@@ -18,6 +19,11 @@ Global Vis eyeL, eyeR;
 Global Layer beamL, beamR;
 Global Int eyes;
 Global Button muteKey;
+Global Button transportKey, orderKey;
+Global ConfigAttribute shuffleSetting, repeatSetting;
+Function showKey(Button targetKey, String face, String hint);
+Function showTransport(Int running);
+Function showOrder();
 Global Layer muteLine;
 Global Int oldVolume;
 Global Int colorIndex, enabled, leftPower, rightPower;
@@ -30,6 +36,15 @@ Function eyeColors(Int red, Int green, Int blue);
 
 System.onScriptLoaded() {
   panel = getScriptGroup();
+  transportKey = panel.findObject("key.play");
+  orderKey = panel.findObject("key.cycle");
+  ConfigItem playback = Config.getItemByGuid("{45F3F7C1-A6F3-4EE6-A15E-125E92FC3F8D}");
+  if (playback) {
+    shuffleSetting = playback.getAttribute("Shuffle");
+    repeatSetting = playback.getAttribute("Repeat");
+  }
+  showTransport(getStatus() == 1);
+  showOrder();
   leftLens = panel.findObject("lensL");
   rightLens = panel.findObject("lensR");
   leftBloom = panel.findObject("bloomL");
@@ -72,6 +87,44 @@ System.onScriptLoaded() {
 }
 
 #include "tracks.mi"
+showKey(Button targetKey, String face, String hint) {
+  String prefix = "btn." + face + ".";
+  targetKey.setXmlParam("image",prefix + "base");
+  targetKey.setXmlParam("hoverimage",prefix + "hover");
+  targetKey.setXmlParam("downimage",prefix + "down");
+  targetKey.setXmlParam("tooltip",hint);
+}
+showTransport(Int running) {
+  if (running) showKey(transportKey,"pause","Pause");
+  else showKey(transportKey,"play","Play");
+}
+transportKey.onLeftClick() {
+  if (getStatus() == 0) play();
+  else pause();
+}
+// Drive the same native settings as the two display switches. Winamp
+// reports repeat as 0 (off), 1 (playlist) or -1 (current song).
+showOrder() {
+  if (!shuffleSetting || !repeatSetting) return;
+  Int rep = stringToInteger(repeatSetting.getData());
+  if (rep == -1) showKey(orderKey,"loopOne","Repeat one - click for normal order");
+  else if (rep == 1) showKey(orderKey,"loopAll","Repeat playlist - click for repeat one");
+  else if (stringToInteger(shuffleSetting.getData())) showKey(orderKey,"mix","Shuffle - click to repeat playlist");
+  else showKey(orderKey,"cycle","Normal order - click to shuffle");
+}
+orderKey.onLeftClick() {
+  if (!shuffleSetting || !repeatSetting) return;
+  Int rep = stringToInteger(repeatSetting.getData());
+  Int mixed = stringToInteger(shuffleSetting.getData());
+  if (mixed) shuffleSetting.setData("0");
+  if (rep == -1) repeatSetting.setData("0");
+  else if (rep == 1) repeatSetting.setData("-1");
+  else if (mixed) repeatSetting.setData("1");
+  else shuffleSetting.setData("1");
+  showOrder();
+}
+shuffleSetting.onDataChanged() { showOrder(); }
+repeatSetting.onDataChanged() { showOrder(); }
 syncBands() {
   identifyTrack();
   if (bands.getWidth() != 1024 || spectrum.getWidth() != 1024) trackRow = -1;
@@ -237,12 +290,12 @@ updateMode() {
     reactive.setXmlParam("tooltip", "Pulse off - click for reactive lights");
   }
 }
-System.onPlay() { syncBands(); if (enabled || eyes == 3 || eyes == 4) meter.start(); }
-System.onResume() { syncBands(); if (enabled || eyes == 3 || eyes == 4) meter.start(); }
+System.onPlay() { showTransport(1); syncBands(); if (enabled || eyes == 3 || eyes == 4) meter.start(); }
+System.onResume() { showTransport(1); syncBands(); if (enabled || eyes == 3 || eyes == 4) meter.start(); }
 System.onTitleChange(String newtitle) { syncBands(); }
 System.onSeek(Int newpos) { leftPower = 0; rightPower = 0; }
-System.onPause() { blackout(); }
-System.onStop() { blackout(); }
+System.onPause() { showTransport(0); blackout(); }
+System.onStop() { showTransport(0); blackout(); }
 
 meter.onTimer() {
   if (trackRow >= 0) {

@@ -23,12 +23,17 @@ An unofficial MF DOOM fan skin for **Winamp 5** and a standalone music player fo
 
 | Control | What it does |
 | --- | --- |
+| Center red button | Play, pause or resume the current track |
+| Square to the left of Play | Stop and return to the start of the song |
+| Arrows to the right of Play | Cycle through normal order, shuffle, repeat playlist and repeat one |
 | Left or right speaker | Step backward or forward through ruby, amber, acid green, ice blue, violet and silver |
 | Left or right eye | Select laser spectrum, plain lasers, dark, spectrum, waveform or dot wave |
 | Forehead gem | Switch the speakers and gem between reactive and steady lighting |
 | Lightning bolt in Winamp | Cycle between 100%, 150% and 200% |
 | Small speaker by VOL | Mute or restore the volume |
 | EQ | Open the preamp and ten-band equalizer |
+
+The arrows turn red when a playback mode is active. A small **1** inside the loop means repeat one. The two switches in the top display still work independently.
 
 The gem, eyes and speaker rings share one color, starting with ruby red. The gem keeps its color between beats, in steady mode and while paused.
 

@@ -23,6 +23,22 @@ function checkGem(data,hex){
  }
  assert(match>80&&wrong<match*.03,'Gem '+hex+' matched '+match+' mismatched '+wrong)
 }
+function checkDeck(controls){
+ const center=id=>controls[id].x+controls[id].w/2;
+ const baseline=id=>controls[id].y+controls[id].h/2;
+ const row=['open','prev','stop','play','cycle','next','queue'];
+ for(const [i,id] of row.entries()){
+   assert.equal(center(id)+center(row[6-i]),627,id+' mirrored');
+   assert.equal(baseline(id),baseline('play'));
+   if(i)assert.equal(controls[id].x-controls[row[i-1]].x-controls[row[i-1]].w,2)
+ }
+ assert.equal(center('vol'),center('play'));
+ assert.equal(center('mute'),center('open'));
+ assert.equal(center('eq'),center('queue'));
+ for(const id of ['mute','eq'])assert.equal(baseline(id),baseline('vol'));
+ assert(controls.vol.x-controls.mute.x-controls.mute.w>=5);
+ assert(controls.eq.x-controls.vol.x-controls.vol.w>=5)
+}
 async function archive(){
  const get=n=>fs.readFileSync(path.join(out,n));
  const zip=await Zip.loadAsync(get('Metal Face.wal'),{checkCRC32:true});
@@ -38,6 +54,18 @@ async function archive(){
   assert(!(id in dims));dims[id]=[img.readUInt32BE(16),img.readUInt32BE(20)]
  }
  assert.deepEqual(dims.shell,[627,627]);assert.deepEqual(dims.rack,[350,203]);
+ const layout=tree.container[0].layout;
+ const deck={};
+ for(const {_attributes:a} of [...layout.button,...layout.togglebutton,...layout.slider,layout.images]){
+   const id=a.id.replace(/^key\./,'').replace('mute.switch','mute');
+   deck[id]={x:+a.x,y:+a.y,w:+a.w,h:+a.h};
+   if(id==='vol.track'){
+     assert.equal(+a.x*2 + +a.w,627);
+     assert.deepEqual(dims.volstrip,[+a.w,51*4])
+   }
+ }
+ checkDeck(deck);
+ console.log('PASS: mirrored transport buttons, centered volume track and native click targets');
  assert(!source.includes('iris'));assert.deepEqual(dims['mf.rays'],[6,36*54]);
  const maps=['mf.envelopes','mf.spectrum'];
  const {PNG}=require('pngjs');
@@ -140,6 +168,11 @@ async function test(){
  await p.goto(pathToFileURL(path.join(out,'Metal Face.html')).href);
  const click=id=>p.click('#'+id),v=fn=>p.evaluate(fn);
  await p.waitForFunction(()=>audio.duration>40);
+ const webDeck=await v(()=>Object.fromEntries(['open','prev','stop','play','cycle','next','queue','mute','vol','eq'].map(id=>{
+   const el=$(id);return [id,{x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight}]
+ })));
+ checkDeck(webDeck);
+ console.log('PASS: browser playback controls share the centerline and volume baseline');
  assert(await v(()=>audio.paused && shade==='#ff2025' && items.length===2 && eyeMode===3));
  await click('eyeNext');await click('eyeNext');await click('eyeNext');
  await click('play');await p.waitForFunction(()=>audio.currentTime>.1&&envelope[0]>.19);
@@ -181,15 +214,35 @@ async function test(){
  for(let i=0;i<6;i++) {await click('swatch'+i);assert.equal(await v(()=>shade),colors[i]);await checkWebGem(colors[i])}
  await v(()=>{$('custom').value='#21d5b4';$('custom').dispatchEvent(new Event('input'))});
  assert(await v(()=>shade==='#21d5b4'&&$('wheel').classList.contains('chosen')));
- await click('pause');assert(await v(()=>audio.paused&&!active&&+$('gem').style.opacity===0));
+ assert(await v(()=>$('play').dataset.face==='pause'&&$('play').title==='Pause'));
+ await click('play');assert(await v(()=>audio.paused&&!active&&+$('gem').style.opacity===0&&$('play').dataset.face==='play'));
+ const pausedAt=await v(()=>audio.currentTime);
+ await click('play');await p.waitForFunction(t=>active&&audio.currentTime>t,pausedAt);
+ assert(await v(()=>audio.currentTime)<pausedAt+1);
+ await click('play');
  await checkWebGem('#21d5b4');
  await click('seek');assert(await v(()=>Math.abs(audio.currentTime/audio.duration-.5)<.07));
  await click('vol');assert(await v(()=>Math.abs(gain.gain.value-.33)<.16||$('vol').valueAsNumber===50));
  await click('mute');assert(await v(()=>silent));await click('mute');
  await click('next');await p.waitForFunction(()=>index===1&&audio.currentTime>.08);
  await click('prev');await p.waitForFunction(()=>index===0&&audio.currentTime>.08);
- await click('stop');assert(await v(()=>audio.paused&&audio.currentTime===0));
- await click('repeat');await click('shuffle');assert(await v(()=>shuffle&&repeat));await click('shuffle');await click('repeat');
+ await click('stop');assert(await v(()=>audio.paused&&audio.currentTime===0&&$('play').title==='Play'));
+ await click('repeat');await click('shuffle');assert(await v(()=>shuffle&&repeat===1));await click('shuffle');await click('repeat');await click('repeat');
+ for(const state of [[true,0,'mix'],[false,1,'loopAll'],[false,-1,'loopOne'],[false,0,'cycle']]){
+   await click('cycle');assert.deepEqual(await v(()=>[shuffle,repeat,$('cycle').dataset.face]),state);
+   if(state[1]===1){
+     await click('next');await p.waitForFunction(()=>index===1&&active);
+     await v(()=>{audio.currentTime=audio.duration-.15});
+     await p.waitForFunction(()=>index===0&&active&&audio.currentTime>.1);
+   }
+   if(state[1]===-1){
+     await v(()=>{audio.currentTime=audio.duration-.15});
+     await p.waitForFunction(()=>index===0&&active&&audio.currentTime>.1&&audio.currentTime<1);
+     await click('next');await p.waitForFunction(()=>index===1&&active);
+   }
+ }
+ await click('stop');
+ console.log('PASS: play/pause/resume, all four order modes, playlist wrap, single-track replay and manual skip');
  await click('queue');await click('song1');assert(await v(()=>index===1&&$('playlist').hidden));
  await click('eq');await click('presets');await click('presetLowend');
  assert(await v(()=>eqOn&&eq[1]===5));await p.dblclick('#fader1');assert(await v(()=>eq[1]===0));

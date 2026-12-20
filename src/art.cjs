@@ -27,7 +27,7 @@ function art(w,h,fn) {
       rect(6.4,-6.7,2.7,13.4,color,.35)
     }
     if(name==='play')path('M-6 -10 L10 0 -6 10Z',color);
-    if(name==='pause'){rect(-6.5,-7,4.8,14,color,.7);rect(1.7,-7,4.8,14,color,.7)}
+    if(name==='pause'){rect(-7.1,-8.4,5.1,16.8,color,.7);rect(2,-8.4,5.1,16.8,color,.7)}
     if(name==='stop')rect(-6.2,-6.2,12.4,12.4,color,1);
     if(name==='open')path('M-8 -7H-1L1 -5H8V-3.6H-6.6L-8 4Z M-6 -2.3H10L7 6.5H-8Z',color);
     if(name==='queue')for(let i=-1;i<=1;i++){rect(-8,i*5-1.1,2.4,2.2,color,.3);rect(-3.6,i*5-1.1,12,2.2,color,.3)}
@@ -37,6 +37,10 @@ function art(w,h,fn) {
       path('M-8 -4H-5 Q-3 -4 -1.8 -2 M1.7 2Q3 4 5 4H8 M-8 4H-5C0 4 0 -4 5 -4H8M5.5 -6.5L8 -4 5.5 -1.5 M5.5 1.5L8 4 5.5 6.5',color,1.85)
     }
     if(name==='repeat')path('M-7 .5V-1Q-7 -4  -4 -4H6L3.5 -6.5M6 -4L3.5 -1.5M7 -.5V1Q7 4 4 4H-6L-3.5 6.5M-6 4L-3.5 1.5',color,1.85);
+    if(name==='loopOne'||name==='loopAll'){
+      path('M-8 1V-2.5Q-8 -5 -5 -5H6L3 -8M6 -5L3 -2M8 -1V2.5Q8 5 5 5H-6L-3 8M-6 5L-3 2',color,1.85);
+      if(name==='loopOne')path('M-1.6 -1L.25 -2.5V2.5M-1.4 2.5H1.6',color,1.4);
+    }
     if(name==='volume'){path('M-8 -3H-5L0 -7V7L-5 3H-8Z',color);path('M2.7 -3Q5.8 0 2.7 3M5 -5.5Q10 0 5 5.5',color,1.7)}
     if(name==='bolt')path('M0 -8H7L1 -1H6L-6 9L-1 1H-6Z',color);
     c.restore()
@@ -44,6 +48,20 @@ function art(w,h,fn) {
   fn({c,gradient,rect,path,label,icon,w,h});
   return canvas.toBuffer('image/png')
 }
+// Mirror the seven keys around the 313.5 px axis of the mask. The bottom
+// row borrows the two outer columns for mute and EQ, with equal rail gaps.
+const baseKeys=['open','prev','stop','play','cycle','next','queue'];
+const keyWidth=40, playWidth=49, gap=2;
+const outer=(627-6*(keyWidth+gap)-playWidth)/2;
+const keys=baseKeys.map((name,i)=>[
+  name,outer+(keyWidth+gap)*i+(i>3?playWidth-keyWidth:0),410,
+  name==='play'?playWidth:keyWidth,35
+]);
+const railX=outer+keyWidth+6;
+const rail={x:railX,w:627-2*railX,y:456};
+const mute={x:outer,w:keyWidth};
+const knobX=ratio=>Math.round(rail.x+ratio*(rail.w-14));
+keys.push(['eq',627-outer-keyWidth,rail.y-9,keyWidth,18],['shuffle',345,124,26,21],['repeat',372,124,26,21],['min',405,124,24,21],['close',431,124,24,21]);
 function screen(){
   return art(627,627,({c,rect,path,gradient,icon,label})=>{
     rect(161,123,305,70,gradient(123,70,'#0d0909','#181010','#050303'),8);
@@ -54,17 +72,14 @@ function screen(){
     rect(400,129,1,11,'#504440');
     rect(171,179,285,4,'#3b312d',2);rect(171,179,285,1,'#4e433e');
     for(let i=0;i<=56;i++)rect(173+i*5,185,1,i%7?1.5:3,i%7?'#524944':'#948c7a');
-    icon('volume',183,456,.86,'#eae8df');
-    label('VOL',197,457,10,'#e2ded0','left','Consolas');
-    rect(222,454,181,6,'#747267',3);rect(222,453,181,6,'#060704',3);
-    rect(224,455,177,2,'#666958',1);
-    for(let i=0;i<18;i++)rect(226+10*i,449,1,i%4?1.5:2.5,i%4?'#79796b':'#c7c4b8');
-    rect(404,450,1,1,'#c7c4b8')
+    const {x,y,w}=rail;
+    icon('volume',mute.x+9,y,.86,'#eae8df');
+    label('VOL',mute.x+29,y,9.5,'#eae8df','center');
+    rect(x,y-2,w,6,'#747267',3);rect(x,y-3,w,6,'#060704',3);
+    rect(x+2,y-1,w-4,2,'#666958',1);
+    for(let i=-10;i<=10;i++)rect(x+(w-1)/2+Math.round((w-14)*i/20),y-7,1,i%5?1.5:2.5,i%5?'#79796b':'#c7c4b8');
   });
 }
-const baseKeys=['open','prev','pause','play','stop','next','queue'];
-const keys=baseKeys.map((name,i)=>[name,164+43*i+(i>3?7:0),410,i===3?48:41,35]);
-keys.push(['eq',415,447,40,18],['shuffle',345,124,26,21],['repeat',372,124,26,21],['min',405,124,24,21],['close',431,124,24,21]);
 const eqKeys=[['on',16,34,47,21],['presets',70,34,70,21],['hide',315,5,25,21]];
 function key(name,w,h,state){
   return art(w,h,({c,rect,gradient,path,label,icon})=>{
@@ -75,7 +90,7 @@ function key(name,w,h,state){
       if(hot||lit||down)rect(1,2,w-2,h-4,'#ff402b1c',3);
       icon(name,w/2,h/2,.95,color);return;
     }
-    const accented=name==='play'||lit||hot||down;
+    const accented=name==='play'||name==='pause'||lit||hot||down;
     const utility=['eq','on','presets'].includes(name);
     const r=utility?4:6;
     rect(0,1,w,h-1,gradient(1,h-1,'#000','#070805','#605e53'),r);
@@ -89,10 +104,15 @@ function key(name,w,h,state){
     if(!utility)for(let j=0;j<46;j++)rect(4,3+j*.55,w-8,.36,j%3?'#0000000b':'#ffffff33');
     rect(5,2.4,w-10,.9,'#ffffffb9');
     const cy=h/2-.65;
-    if(utility)label(name.toUpperCase(),w/2,cy+1,10.5,ice,'center','Arial');
+    if(utility)label(name.toUpperCase(),w/2,name==='eq'?cy:cy+1,10.5,ice,'center','Arial');
     else {
       const s=name==='play'?1.01:name==='open'||name==='queue'?.9:.96;
-      icon(name,w/2,cy+1,s,accented?'#6f0d08':'#ffffffad');icon(name,w/2,cy,s,accented?'#fff9ed':'#14150f');
+      const modeOn=['mix','loopAll','loopOne'].includes(name);
+      const glyph=name==='cycle'||name==='mix'?'shuffle':name;
+      const zoom=modeOn||name==='cycle'?1.08:s;
+      icon(glyph,w/2,cy+1,zoom,accented?'#6f0d08':'#ffffffad');
+      icon(glyph,w/2,cy,zoom,accented?'#fff9ed':modeOn?'#9b180c':'#14150f');
+      if(modeOn)rect(w/2-3,cy+10.6,6,1.6,accented?'#fff8c3':'#ff2215',.8)
     }
     c.restore();
   })
@@ -146,4 +166,4 @@ function equalizer(){
     for(let j=0;j<3;j++)label(['+','0','−'][j],45,73+47*j,12,'#8b9380','center');
   })
 }
-module.exports={art,screen,keys,eqKeys,key,thumb,numbers,equalizer,bandX};
+module.exports={art,screen,keys,eqKeys,key,thumb,numbers,equalizer,bandX,rail,mute,knobX};

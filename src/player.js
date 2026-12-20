@@ -13,9 +13,18 @@ function makeButton(parent,id,title,fn){
 function sprite(k,parent){
   const [id,x,y,w,h]=k,b=makeButton(parent,id,names[id],()=>actions[id]());
   b.className='key';b.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
-  for(let s of ['base','lit','down','hover'])b.style.setProperty('--'+s,url(web['btn.'+id+'.'+s]));
+  setFace(id,id,names[id])
+}
+function setFace(id,face,hint){
+  const b=$(id);b.title=hint;b.setAttribute('aria-label',hint);
+  if(b.dataset.face===face)return;
+  b.dataset.face=face;
+  for(let s of ['base','lit','down','hover'])b.style.setProperty('--'+s,url(web['btn.'+face+'.'+s]));
 }
 keys.forEach(k=>sprite(k,face));eqKeys.forEach(k=>sprite(k,$('rack')));
+for(const [id,slot] of [['mute',media.mute],['vol',media.rail]]){
+  Object.assign($(id).style,{left:slot.x+'px',width:slot.w+'px',top:(media.rail.y-10)+'px'})
+}
 const setPressed=(id,on)=>$(id).setAttribute('aria-pressed',String(on));
 const clamp=(v,lo=0,hi=1)=>Math.min(hi,Math.max(v,lo));
 function size(){
@@ -257,7 +266,22 @@ function panel(id){
 document.querySelectorAll('.dismiss').forEach(b=>b.onclick=()=>panel(''));
 $('help').onclick=()=>panel('guide');$('list').onclick=()=>panel('playlist');panel('');
 const demos=()=>['Midnight Relay','Tin Roof Radio'].map((title,i)=>({title,side:i}));
-let items=demos(),index=0,shuffle=false,repeat=false,currentSource='',lastDigits='';
+let items=demos(),index=0,shuffle=false,repeat=0,currentSource='',lastDigits='';
+function syncOrder(notify=true){
+  const [face,label,nextLabel]=repeat===-1?['loopOne','Repeat one','normal order']:
+    repeat===1?['loopAll','Repeat playlist','repeat one']:
+    shuffle?['mix','Shuffle','repeat playlist']:['cycle','Normal order','shuffle'];
+  setPressed('shuffle',shuffle);setPressed('repeat',repeat!==0);
+  const title=shuffle&&repeat?label+' + shuffle':label;
+  setFace('cycle',face,title+' • Click for '+nextLabel);
+  setFace('repeat','repeat',repeat===1?'Repeat one':repeat===-1?'Disable repeat':'Repeat playlist');
+  if(notify)flash(title,1000)
+}
+function cycleOrder(){
+  if(!shuffle&&repeat===0)shuffle=true;
+  else {shuffle=false;repeat=repeat===0?1:repeat===1?-1:0}
+  syncOrder()
+}
 function fmt(n){n=Math.max(0,Math.floor(n||0));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function updateTime(){
   let t=audio.currentTime,dt=audio.duration,d=fmt(t);
@@ -300,13 +324,14 @@ async function play(){
 function pausePlayback(){audio.pause();playState(false)}
 function stop(){audio.pause();if(audio.readyState)audio.currentTime=0;playState(false)}
 function next(step=1,auto=false){
+  if(auto&&repeat===-1){audio.currentTime=0;play();return}
   let i=index+step;
   if(shuffle&&items.length>1)i=(index+1+Math.floor(Math.random()*(items.length-1)))%items.length;
   else if(auto&&i>=items.length&&!repeat){stop();return}
   load((i+items.length)%items.length,true)
 }
 function playState(on){
-  active=on;setPressed('play',on);setPressed('pause',!on&&audio.currentTime>0);
+  active=on;setFace('play',on?'pause':'play',on?'Pause':audio.currentTime>0?'Resume':'Play');
   cancelAnimationFrame(raf);
   if(on)raf=requestAnimationFrame(frame);
   else {clearLevels();levels.forEach(l=>l.fill(0));drawEyes();updateTime()}
@@ -343,12 +368,12 @@ function restore(){$('stage').hidden=false;$('restore').hidden=true;playlist()}
 function shrink(close){if(close)stop();panel('');$('stage').hidden=true;$('restore').hidden=false;$('restore').textContent=close?'Reopen player':'Restore • '+items[index].title}
 $('restore').onclick=restore;
 const actions={
-  open:()=>$('files').click(),play,pause:pausePlayback,stop,prev:()=>next(-1),next:()=>next(),
+  open:()=>$('files').click(),play:()=>audio.paused?play():pausePlayback(),cycle:cycleOrder,stop,prev:()=>next(-1),next:()=>next(),
   min:()=>shrink(false),close:()=>shrink(true),queue:()=>panel('playlist'),eq:()=>panel('rack'),hide:()=>panel(''),
-  shuffle:()=>setPressed('shuffle',shuffle=!shuffle),repeat:()=>setPressed('repeat',repeat=!repeat),
+  shuffle:()=>{shuffle=!shuffle;syncOrder()},repeat:()=>{repeat=repeat===0?1:repeat===1?-1:0;syncOrder()},
   on:()=>{eqOn=!eqOn;applyEQ()},presets:()=>{$('presetList').hidden=!$('presetList').hidden}
 };
-setPressed('shuffle',false);setPressed('repeat',false);
+syncOrder(false);playState(false);
 document.addEventListener('keydown',e=>{
   if(e.altKey||e.metaKey||e.ctrlKey)return;
   const k=e.key.toLowerCase();
